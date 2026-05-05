@@ -16,7 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# This file incorporates work covered by the following copyright and  
+# This file incorporates work covered by the following copyright and
 # permission notice:
 #
 #   Pigment.O is a Krita plugin and it is a Color Picker and Color Mixer.
@@ -35,10 +35,10 @@
 #   You should have received a copy of the GNU General Public License
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtCore import Qt, pyqtSignal, QTimer, QSize
-from PyQt5.QtGui import QPainter, QBrush, QColor, QLinearGradient, QPixmap, QIcon
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QLabel, QLineEdit,
-                             QPushButton, QListWidget, QListWidgetItem, QDialog, QStackedWidget, 
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QSize
+from PyQt6.QtGui import QPainter, QBrush, QColor, QLinearGradient, QPixmap, QIcon
+from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QDoubleSpinBox, QLabel, QLineEdit,
+                             QPushButton, QListWidget, QListWidgetItem, QDialog, QStackedWidget,
                              QTabWidget, QCheckBox, QGroupBox, QRadioButton, QSpinBox)
 from krita import DockWidget, ManagedColor
 
@@ -47,7 +47,7 @@ from .settings import *
 
 
 class ColorDisplay(QWidget):
-    
+
     def __init__(self, parent):
         super().__init__(parent)
 
@@ -108,7 +108,7 @@ class ColorDisplay(QWidget):
             if self.current.colorProfile() != self.foreground.colorProfile():
                 return True
         return False
-    
+
     def isChanging(self):
         if self.recent is None:
             return False
@@ -121,7 +121,7 @@ class ColorDisplay(QWidget):
         if self.recent.colorProfile() != self.current.colorProfile():
             return True
         return False
-    
+
     def switchToolTip(self):
         if self.displayBoth:
             if self.flip:
@@ -133,12 +133,12 @@ class ColorDisplay(QWidget):
                 self.setToolTip("Background Color")
             else:
                 self.setToolTip("Foreground Color")
-    
+
     def switchMode(self):
         self.bgMode = not self.bgMode
         self.switchToolTip()
         self.update()
-    
+
     def mousePressEvent(self, event):
         self.setFocus()
         self.switchMode()
@@ -183,7 +183,7 @@ class ColorDisplay(QWidget):
         else:
             halfwidth = round(width / 2.0)
             # foreground/background color from krita
-            painter.setBrush(QBrush(background if self.bgMode else foreground)) 
+            painter.setBrush(QBrush(background if self.bgMode else foreground))
             painter.drawRect(0, 0, width, height)
             # current color from sliders
             if self.current:
@@ -224,8 +224,8 @@ class ColorHistory(QListWidget):
 
     def startScrollShift(self, event):
         self.start = self.horizontalScrollBar().value()
-        self.position = event.x()
-    
+        self.position = event.pos().x()
+
     def keyPressEvent(self, event):
         # disable keyboard interactions
         pass
@@ -236,7 +236,7 @@ class ColorHistory(QListWidget):
         index = self.row(item)
 
         if index != -1:
-            if (event.buttons() == Qt.MouseButton.LeftButton and 
+            if (event.buttons() == Qt.MouseButton.LeftButton and
                 event.modifiers() == Qt.KeyboardModifier.NoModifier):
                 color = self.hcl.makeManagedColor(*self.hcl.pastColors[index])
                 if color:
@@ -246,7 +246,7 @@ class ColorHistory(QListWidget):
                         self.hcl.color.setCurrentColor(color)
                     self.index = index
                 self.modifier = Qt.KeyboardModifier.NoModifier
-            elif (event.buttons() == Qt.MouseButton.LeftButton and 
+            elif (event.buttons() == Qt.MouseButton.LeftButton and
                 event.modifiers() == Qt.KeyboardModifier.ControlModifier):
                 color = self.hcl.makeManagedColor(*self.hcl.pastColors[index])
                 if color:
@@ -256,14 +256,14 @@ class ColorHistory(QListWidget):
                         self.hcl.color.setTempColor(color)
                     self.index = index
                 self.modifier = Qt.KeyboardModifier.ControlModifier
-            elif (event.buttons() == Qt.MouseButton.LeftButton and 
+            elif (event.buttons() == Qt.MouseButton.LeftButton and
                 event.modifiers() == Qt.KeyboardModifier.AltModifier):
                 self.index = index
                 self.modifier = Qt.KeyboardModifier.AltModifier
         self.startScrollShift(event)
 
     def mouseMoveEvent(self, event):
-        if (event.buttons() == Qt.MouseButton.LeftButton and 
+        if (event.buttons() == Qt.MouseButton.LeftButton and
             event.modifiers() == Qt.KeyboardModifier.ShiftModifier):
             position = 0
             bar = self.horizontalScrollBar()
@@ -271,7 +271,7 @@ class ColorHistory(QListWidget):
                 # speed of grid width squared seems good
                 speed = (HISTORY_HEIGHT + 2) ** 2
                 # move bar at constant speed
-                shift = float(self.position - event.x()) / self.width()
+                shift = float(self.position - event.pos().x()) / self.width()
                 position = round(self.start + shift * speed)
             bar.setValue(position)
         else:
@@ -282,14 +282,14 @@ class ColorHistory(QListWidget):
         index = self.row(item)
 
         if index == self.index and index != -1:
-            if (event.modifiers() == Qt.KeyboardModifier.NoModifier and 
+            if (event.modifiers() == Qt.KeyboardModifier.NoModifier and
                 self.modifier == Qt.KeyboardModifier.NoModifier):
                 self.hcl.setPastColor(index)
-            elif (event.modifiers() == Qt.KeyboardModifier.ControlModifier and 
+            elif (event.modifiers() == Qt.KeyboardModifier.ControlModifier and
                   self.modifier == Qt.KeyboardModifier.ControlModifier):
                 self.hcl.setPastColor(index, False)
-        
-        if (event.modifiers() == Qt.KeyboardModifier.AltModifier and 
+
+        if (event.modifiers() == Qt.KeyboardModifier.AltModifier and
             self.modifier == Qt.KeyboardModifier.AltModifier):
             if self.index != -1 and index != -1 :
                 start = index
@@ -313,7 +313,7 @@ class ColorHistory(QListWidget):
                 self.hcl.color.current = self.hcl.color.background
             else:
                 self.hcl.color.setTempColor()
-        
+
         self.modifier = None
         self.index = -1
         self.hcl.setPressed(False)
@@ -370,7 +370,7 @@ class ChannelSlider(QWidget):
         self.displacement = displacement
 
     def emitValueChanged(self, event):
-        position = event.x()
+        position = event.pos().x()
         width = self.width()
         if position > width:
             position = width
@@ -381,7 +381,7 @@ class ChannelSlider(QWidget):
         self.mousePressed.emit(True)
 
     def emitValueSnapped(self, event):
-        position = event.x()
+        position = event.pos().x()
         width = self.width()
         if position > width:
             position = width
@@ -402,17 +402,17 @@ class ChannelSlider(QWidget):
                 value = self.limit
             elif value < 0:
                 value = 0.0
-        
+
         self.value = value
         self.valueChanged.emit(self.value)
         self.mousePressed.emit(True)
-    
+
     def startValueShift(self, event):
         self.start = self.value
-        self.position = event.x()
-    
+        self.position = event.pos().x()
+
     def emitValueShifted(self, event):
-        position = event.x()
+        position = event.pos().x()
         vector = position - self.position
         if self.limit < 100:
             self.shift /= 100 / self.limit
@@ -428,35 +428,35 @@ class ChannelSlider(QWidget):
                 value -= self.limit
             else:
                 value = self.limit
-          
+
         self.value = value
         self.valueChanged.emit(self.value)
         self.mousePressed.emit(True)
 
     def mousePressEvent(self, event):
-        if (event.buttons() == Qt.MouseButton.LeftButton and 
+        if (event.buttons() == Qt.MouseButton.LeftButton and
             event.modifiers() == Qt.KeyboardModifier.NoModifier):
             self.emitValueChanged(event)
-        elif (event.buttons() == Qt.MouseButton.LeftButton and 
+        elif (event.buttons() == Qt.MouseButton.LeftButton and
               event.modifiers() == Qt.KeyboardModifier.ControlModifier):
             self.emitValueSnapped(event)
         self.startValueShift(event)
         self.update()
 
     def mouseMoveEvent(self, event):
-        if (event.buttons() == Qt.MouseButton.LeftButton and 
+        if (event.buttons() == Qt.MouseButton.LeftButton and
             event.modifiers() == Qt.KeyboardModifier.NoModifier):
             self.emitValueChanged(event)
             self.startValueShift(event)
-        elif (event.buttons() == Qt.MouseButton.LeftButton and 
+        elif (event.buttons() == Qt.MouseButton.LeftButton and
               event.modifiers() == Qt.KeyboardModifier.ControlModifier):
             self.emitValueSnapped(event)
             self.startValueShift(event)
-        elif (event.buttons() == Qt.MouseButton.LeftButton and 
+        elif (event.buttons() == Qt.MouseButton.LeftButton and
               event.modifiers() == Qt.KeyboardModifier.ShiftModifier):
             self.shift = 0.1
             self.emitValueShifted(event)
-        elif (event.buttons() == Qt.MouseButton.LeftButton and 
+        elif (event.buttons() == Qt.MouseButton.LeftButton and
               event.modifiers() == Qt.KeyboardModifier.AltModifier):
             self.shift = 0.01
             self.emitValueShifted(event)
@@ -543,7 +543,7 @@ class ColorChannel:
         if self.name[-6:] == "Chroma":
             if self.name[:5] == "oklch":
                 self.spinBox.setDecimals(4)
-            else:    
+            else:
                 self.spinBox.setDecimals(3)
         self.spinBox.setMaximum(self.limit)
         self.spinBox.setWrapping(wrap)
@@ -557,7 +557,7 @@ class ColorChannel:
 
     def value(self):
         return self.spinBox.value()
-    
+
     def setValue(self, value: float):
         if self.name[-6:] == "Chroma" and self.limit >= 10:
             value = round(value, 2)
@@ -589,7 +589,7 @@ class ColorChannel:
 
     def updateSpinBox(self, value: float):
         self.update(value, self.name, "spinBox")
-    
+
     def updateGradientColors(self, firstConst: float, lastConst: float, trc: str, ChromaLimit: float=-1):
         colors = []
         if self.name[-3:] == "Hue":
@@ -669,7 +669,7 @@ class ColorChannel:
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
                 elif self.name[:3] == "hcy":
                     for number in range(points):
-                        rgb = Convert.hcyToRgbF(number * increment, firstConst, lastConst, 
+                        rgb = Convert.hcyToRgbF(number * increment, firstConst, lastConst,
                                                 ChromaLimit, trc, self.luma)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
         else:
@@ -698,23 +698,23 @@ class ColorChannel:
             elif self.name[:3] == "hcy":
                 if self.name[3:] == "Chroma":
                     for number in range(points):
-                        rgb = Convert.hcyToRgbF(firstConst, number * increment, lastConst, 
+                        rgb = Convert.hcyToRgbF(firstConst, number * increment, lastConst,
                                                 ChromaLimit, trc, self.luma)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
                 elif self.name[3:] == "Luma":
                     for number in range(points):
-                        rgb = Convert.hcyToRgbF(firstConst, lastConst, number * increment, 
+                        rgb = Convert.hcyToRgbF(firstConst, lastConst, number * increment,
                                                 ChromaLimit, trc, self.luma)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
             elif self.name[:5] == "okhcl":
                 if self.name[5:] == "Chroma":
                     for number in range(points):
-                        rgb = Convert.okhclToRgbF(firstConst, number * increment, lastConst, 
+                        rgb = Convert.okhclToRgbF(firstConst, number * increment, lastConst,
                                                   ChromaLimit, trc)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
                 elif self.name[5:] == "Lightness":
                     for number in range(points):
-                        rgb = Convert.okhclToRgbF(firstConst, lastConst, number * increment, 
+                        rgb = Convert.okhclToRgbF(firstConst, lastConst, number * increment,
                                                   ChromaLimit, trc)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
             elif self.name[:5] == "okhsv":
@@ -738,12 +738,12 @@ class ColorChannel:
             elif self.name[:5] == "oklch":
                 if self.name[5:] == "Chroma":
                     for number in range(points):
-                        rgb = Convert.oklchToRgbF(firstConst, number * increment, lastConst, 
+                        rgb = Convert.oklchToRgbF(firstConst, number * increment, lastConst,
                                                   ChromaLimit, trc)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
                 elif self.name[5:] == "Lightness":
                     for number in range(points):
-                        rgb = Convert.oklchToRgbF(number * increment, firstConst, lastConst, 
+                        rgb = Convert.oklchToRgbF(number * increment, firstConst, lastConst,
                                                   ChromaLimit, trc)
                         colors.append(Convert.rgbFToInt8(*rgb, trc))
 
@@ -763,13 +763,13 @@ class ColorChannel:
     @classmethod
     def getList(cls):
         return cls.channelList.copy()
-        
+
 
 class SliderConfig(QDialog):
-    
+
     def __init__(self, parent):
         super().__init__(parent)
-        
+
         self.hcl = parent
         self.setWindowTitle("Configure HCL Sliders")
         self.setFixedSize(*CONFIG_SIZE)
@@ -799,12 +799,12 @@ class SliderConfig(QDialog):
                 self.models.setdefault(name[:5].upper(), []).append(name)
             else:
                 self.models.setdefault(name[:3].upper(), []).append(name)
-        
+
         self.checkBoxes = {}
         for model, channels in self.models.items():
             tabs = QTabWidget()
             tabs.setMovable(True)
-            
+
             for name in channels:
                 tab = QWidget()
                 tabLayout = QVBoxLayout()
@@ -833,7 +833,7 @@ class SliderConfig(QDialog):
                 snapLayout.addWidget(DisplacementLabel)
                 snapGroup.setLayout(snapLayout)
                 tabLayout.addWidget(snapGroup)
-                
+
                 param = name[len(model):]
                 if model in ['HCY', 'OKHCL', 'OKLCH'] and param != 'Chroma':
                     radioGroup = QGroupBox("Chroma Mode")
@@ -888,7 +888,7 @@ class SliderConfig(QDialog):
                 checkBox.setChecked(not((model in visible) and (name in hidden)))
                 tab.setEnabled(checkBox.isChecked())
                 self.checkBoxes[name] = checkBox
-                tabs.tabBar().setTabButton(tabs.tabBar().count() - 1, 
+                tabs.tabBar().setTabButton(tabs.tabBar().count() - 1,
                                            tabs.tabBar().ButtonPosition.LeftSide, checkBox)
                 checkBox.toggled.connect(tab.setEnabled)
                 checkBox.stateChanged.connect(self.reorderSliders)
@@ -1015,7 +1015,7 @@ class SliderConfig(QDialog):
     def toggleModel(self, item: QListWidgetItem):
         tabs = self.pages.widget(list(self.models.keys()).index(item.text()))
         tabs.setEnabled(item.checkState() == Qt.CheckState.Checked)
-        
+
         self.reorderSliders()
 
     def closeEvent(self, event):
@@ -1074,7 +1074,7 @@ class HCLSliders(DockWidget):
         self.singleShot.setSingleShot(True)
         self.singleShot.timeout.connect(self.setHistory)
         return layout
-    
+
     def loadChannels(self):
         self.channelLayout = QVBoxLayout()
         self.channelLayout.setAlignment(Qt.AlignmentFlag.AlignTop)
@@ -1115,7 +1115,7 @@ class HCLSliders(DockWidget):
         self.oklchChroma = ColorChannel("oklchChroma", self)
         self.oklchHue = ColorChannel("oklchHue", self)
         self.oklchHue.scale = False
-        
+
         self.mainLayout.addLayout(self.channelLayout)
 
     def loadSyntax(self):
@@ -1148,7 +1148,7 @@ class HCLSliders(DockWidget):
                     channel.slider.setInterval(float(settings[0]))
                 except ValueError:
                     print(f"Invalid interval amount for {name}")
-                
+
                 try:
                     channel.slider.setDisplacement(float(settings[1]))
                 except ValueError:
@@ -1165,7 +1165,7 @@ class HCLSliders(DockWidget):
 
                 if name[:3] == "hcy":
                     channel.luma = settings[-1] == "True"
-        
+
         self.displayOrder = []
         empty = False
         displayed = Application.readSetting(DOCKER_NAME, "displayed", "").split(",")
@@ -1193,7 +1193,7 @@ class HCLSliders(DockWidget):
                     self.memory = memory
             except ValueError:
                 ("Invalid memory value")
-        
+
         syntax = Application.readSetting(DOCKER_NAME, "syntax", "").split(",")
         if len(syntax) == 2:
             self.syntax.setEnabled(syntax[0] != "False")
@@ -1216,7 +1216,7 @@ class HCLSliders(DockWidget):
                 settings.append(str(channel.colorful))
             if name[:3] == "hcy":
                 settings.append(str(channel.luma))
-            
+
             Application.writeSetting(DOCKER_NAME, name, ",".join(settings))
 
         color = [str(self.color.displayBoth), str(self.color.flip)]
@@ -1295,7 +1295,7 @@ class HCLSliders(DockWidget):
             return "linear"
         print("Incompatible profile")
         return self.trc
-    
+
     def setMemory(self, memory: int):
         self.memory = memory
 
@@ -1333,9 +1333,9 @@ class HCLSliders(DockWidget):
                         rgb = (rgb[0], rgb[0], rgb[0])
                     else:
                         return
-                
+
                 trc = self.profileTRC(current.colorProfile())
-                self.updateSyntax(rgb, trc)          
+                self.updateSyntax(rgb, trc)
                 if trc != self.trc:
                     rgb = Convert.rgbToTRC(rgb, self.trc)
                 self.updateChannels(rgb)
@@ -1377,7 +1377,7 @@ class HCLSliders(DockWidget):
     def updateChannels(self, values: tuple|float, name: str=None, widget: str=None):
         self.timer.stop()
         self.blockChannels(True)
-        
+
         if type(values) is tuple:
             # update color from krita that is not adjusted by this plugin
             self.setChannelValues("hsv", values)
@@ -1398,13 +1398,13 @@ class HCLSliders(DockWidget):
             # adjusting hsv sliders
             if name[:3] == "hsv":
                 hue = self.hsvHue.value()
-                rgb = Convert.hsvToRgbF(hue, self.hsvSaturation.value(), 
+                rgb = Convert.hsvToRgbF(hue, self.hsvSaturation.value(),
                                         self.hsvValue.value(), self.trc)
                 self.setKritaColor(rgb)
                 self.setChannelValues("hsl", rgb, hue)
                 if self.hcyLuma.luma or self.trc == "sRGB":
                     self.setChannelValues("hcy", rgb, hue)
-                else: 
+                else:
                     self.setChannelValues("hcy", rgb)
                 self.setChannelValues("okhcl", rgb)
                 self.setChannelValues("okhsv", rgb)
@@ -1413,7 +1413,7 @@ class HCLSliders(DockWidget):
             # adjusting hsl sliders
             elif name[:3] == "hsl":
                 hue = self.hslHue.value()
-                rgb = Convert.hslToRgbF(hue, self.hslSaturation.value(), 
+                rgb = Convert.hslToRgbF(hue, self.hslSaturation.value(),
                                         self.hslLightness.value(), self.trc)
                 self.setKritaColor(rgb)
                 self.setChannelValues("hsv", rgb, hue)
@@ -1439,7 +1439,7 @@ class HCLSliders(DockWidget):
                         self.hcyChroma.clip = chroma
                     else:
                         chroma = self.hcyChroma.clip
-                rgb = Convert.hcyToRgbF(hue, chroma, self.hcyLuma.value(), 
+                rgb = Convert.hcyToRgbF(hue, chroma, self.hcyLuma.value(),
                                         limit, self.trc, channel.luma)
                 self.setKritaColor(rgb)
                 if name[-6:] != "Chroma":
@@ -1486,7 +1486,7 @@ class HCLSliders(DockWidget):
             # adjusting okhsv sliders
             elif name[:5] == "okhsv":
                 hue = self.okhsvHue.value()
-                rgb = Convert.okhsvToRgbF(hue, self.okhsvSaturation.value(), 
+                rgb = Convert.okhsvToRgbF(hue, self.okhsvSaturation.value(),
                                           self.okhsvValue.value(), self.trc)
                 self.setKritaColor(rgb)
                 self.setChannelValues("hsv", rgb)
@@ -1498,7 +1498,7 @@ class HCLSliders(DockWidget):
             # adjusting okhsl sliders
             elif name[:5] == "okhsl":
                 hue = self.okhslHue.value()
-                rgb = Convert.okhslToRgbF(hue, self.okhslSaturation.value(), 
+                rgb = Convert.okhslToRgbF(hue, self.okhslSaturation.value(),
                                           self.okhslLightness.value(), self.trc)
                 self.setKritaColor(rgb)
                 self.setChannelValues("hsv", rgb)
@@ -1532,7 +1532,7 @@ class HCLSliders(DockWidget):
                 self.setChannelValues("okhcl", rgb, hue)
                 self.setChannelValues("okhsv", rgb, hue)
                 self.setChannelValues("okhsl", rgb, hue)
-        
+
         self.updateChannelGradients()
         self.blockChannels(False)
         if TIME:
@@ -1540,32 +1540,32 @@ class HCLSliders(DockWidget):
 
     def updateChannelGradients(self, channels: str=None):
         if not channels or channels == "hsv":
-            self.hsvHue.updateGradientColors(self.hsvSaturation.value(), self.hsvValue.value(), 
+            self.hsvHue.updateGradientColors(self.hsvSaturation.value(), self.hsvValue.value(),
                                              self.trc)
-            self.hsvSaturation.updateGradientColors(self.hsvHue.value(), self.hsvValue.value(), 
+            self.hsvSaturation.updateGradientColors(self.hsvHue.value(), self.hsvValue.value(),
                                                     self.trc)
-            self.hsvValue.updateGradientColors(self.hsvHue.value(), self.hsvSaturation.value(), 
+            self.hsvValue.updateGradientColors(self.hsvHue.value(), self.hsvSaturation.value(),
                                                self.trc)
         if not channels or channels == "hsl":
-            self.hslHue.updateGradientColors(self.hslSaturation.value(), self.hslLightness.value(), 
+            self.hslHue.updateGradientColors(self.hslSaturation.value(), self.hslLightness.value(),
                                              self.trc)
-            self.hslSaturation.updateGradientColors(self.hslHue.value(), self.hslLightness.value(), 
+            self.hslSaturation.updateGradientColors(self.hslHue.value(), self.hslLightness.value(),
                                                     self.trc)
-            self.hslLightness.updateGradientColors(self.hslHue.value(), self.hslSaturation.value(), 
+            self.hslLightness.updateGradientColors(self.hslHue.value(), self.hslSaturation.value(),
                                                    self.trc)
         if not channels or channels == "hcy":
             hcyClip = self.hcyChroma.value()
             if self.hcyChroma.clip > 0:
                 hcyClip = self.hcyChroma.clip
             if self.hcyHue.scale:
-                self.hcyHue.updateGradientColors(self.hcyChroma.value(), self.hcyLuma.value(), 
+                self.hcyHue.updateGradientColors(self.hcyChroma.value(), self.hcyLuma.value(),
                                                  self.trc, self.hcyChroma.limit)
             else:
                 self.hcyHue.updateGradientColors(hcyClip, self.hcyLuma.value(), self.trc)
-            self.hcyChroma.updateGradientColors(self.hcyHue.value(), self.hcyLuma.value(), 
+            self.hcyChroma.updateGradientColors(self.hcyHue.value(), self.hcyLuma.value(),
                                                 self.trc, self.hcyChroma.limit)
             if self.hcyLuma.scale:
-                self.hcyLuma.updateGradientColors(self.hcyHue.value(), self.hcyChroma.value(), 
+                self.hcyLuma.updateGradientColors(self.hcyHue.value(), self.hcyChroma.value(),
                                                   self.trc, self.hcyChroma.limit)
             else:
                 self.hcyLuma.updateGradientColors(self.hcyHue.value(), hcyClip, self.trc)
@@ -1574,44 +1574,44 @@ class HCLSliders(DockWidget):
             if self.okhclChroma.clip > 0:
                 okhclClip = self.okhclChroma.clip
             if self.okhclHue.scale:
-                self.okhclHue.updateGradientColors(self.okhclChroma.value(), self.okhclLightness.value(), 
+                self.okhclHue.updateGradientColors(self.okhclChroma.value(), self.okhclLightness.value(),
                                                    self.trc, self.okhclChroma.limit)
             else:
                 self.okhclHue.updateGradientColors(okhclClip, self.okhclLightness.value(), self.trc)
-            self.okhclChroma.updateGradientColors(self.okhclHue.value(), self.okhclLightness.value(), 
+            self.okhclChroma.updateGradientColors(self.okhclHue.value(), self.okhclLightness.value(),
                                                   self.trc, self.okhclChroma.limit)
             if self.okhclLightness.scale:
-                self.okhclLightness.updateGradientColors(self.okhclHue.value(), self.okhclChroma.value(), 
+                self.okhclLightness.updateGradientColors(self.okhclHue.value(), self.okhclChroma.value(),
                                                          self.trc, self.okhclChroma.limit)
             else:
                 self.okhclLightness.updateGradientColors(self.okhclHue.value(), okhclClip, self.trc)
         if not channels or channels == "okhsv":
-            self.okhsvHue.updateGradientColors(self.okhsvSaturation.value(), 
+            self.okhsvHue.updateGradientColors(self.okhsvSaturation.value(),
                                                self.okhsvValue.value(), self.trc)
-            self.okhsvSaturation.updateGradientColors(self.okhsvHue.value(), 
+            self.okhsvSaturation.updateGradientColors(self.okhsvHue.value(),
                                                       self.okhsvValue.value(), self.trc)
-            self.okhsvValue.updateGradientColors(self.okhsvHue.value(), 
+            self.okhsvValue.updateGradientColors(self.okhsvHue.value(),
                                                  self.okhsvSaturation.value(), self.trc)
         if not channels or channels == "okhsl":
-            self.okhslHue.updateGradientColors(self.okhslSaturation.value(), 
+            self.okhslHue.updateGradientColors(self.okhslSaturation.value(),
                                                self.okhslLightness.value(), self.trc)
-            self.okhslSaturation.updateGradientColors(self.okhslHue.value(), 
+            self.okhslSaturation.updateGradientColors(self.okhslHue.value(),
                                                       self.okhslLightness.value(), self.trc)
-            self.okhslLightness.updateGradientColors(self.okhslHue.value(), 
+            self.okhslLightness.updateGradientColors(self.okhslHue.value(),
                                                      self.okhslSaturation.value(), self.trc)
         if not channels or channels == "oklch":
             oklchClip = self.oklchChroma.value()
             if self.oklchChroma.clip > 0:
                 oklchClip = self.oklchChroma.clip
             if self.oklchHue.scale:
-                self.oklchHue.updateGradientColors(self.oklchLightness.value(), self.oklchChroma.value(), 
+                self.oklchHue.updateGradientColors(self.oklchLightness.value(), self.oklchChroma.value(),
                                                    self.trc, self.oklchChroma.limit)
             else:
                 self.oklchHue.updateGradientColors(self.oklchLightness.value(), oklchClip, self.trc)
             self.oklchChroma.updateGradientColors(self.oklchLightness.value(), self.oklchHue.value(),
                                                   self.trc, self.oklchChroma.limit)
             if self.oklchLightness.scale:
-                self.oklchLightness.updateGradientColors(self.oklchChroma.value(), self.oklchHue.value(), 
+                self.oklchLightness.updateGradientColors(self.oklchChroma.value(), self.oklchHue.value(),
                                                          self.trc, self.oklchChroma.limit)
             else:
                 self.oklchLightness.updateGradientColors(oklchClip, self.oklchHue.value(), self.trc)
@@ -1706,7 +1706,7 @@ class HCLSliders(DockWidget):
         components = color.components()
         # support for other models in the future
         if model == "RGBA":
-            # unordered sequence is BGRA for uint but RGBA for float 
+            # unordered sequence is BGRA for uint but RGBA for float
             if depth[0] == "U":
                 components[0] = rgb[2]
                 components[1] = rgb[1]
@@ -1728,7 +1728,7 @@ class HCLSliders(DockWidget):
         view = Application.activeWindow().activeView()
         if not view.visible():
             return
-        
+
         color = self.makeManagedColor(rgb)
         if color:
             self.color.setCurrentColor(color)
@@ -1749,7 +1749,7 @@ class HCLSliders(DockWidget):
 
         if self.color.current:
             rgb = tuple(self.color.current.componentsOrdered()[:3])
-            trc = self.profileTRC(self.color.current.colorProfile())    
+            trc = self.profileTRC(self.color.current.colorProfile())
             if trc != self.trc:
                 rgb = Convert.rgbToTRC(rgb, self.trc)
             if luma or self.trc == "sRGB":
@@ -1767,7 +1767,7 @@ class HCLSliders(DockWidget):
             # allow getKritaColors to start timer for set history
             self.color.current = None
             return
-        
+
         current = self.color.current
         rgb = tuple(current.componentsOrdered()[:3])
         if current.colorModel() == "A" or current.colorModel() == "GRAYA":
@@ -1801,7 +1801,7 @@ class HCLSliders(DockWidget):
         view = Application.activeWindow().activeView()
         if not view.visible():
             return
-        
+
         if (self.color.bgMode and not fg) or (fg and not self.color.bgMode):
             self.history.takeItem(index)
             color = self.pastColors.pop(index)
@@ -1835,7 +1835,7 @@ class HCLSliders(DockWidget):
     def clearHistory(self):
         self.history.clear()
         self.pastColors = []
-    
+
     def updateSyntax(self, rgb: tuple, trc: str):
         if self.notation == NOTATION[0]:
             self.text = Convert.rgbFToHexS(*rgb, trc)
@@ -1849,7 +1849,7 @@ class HCLSliders(DockWidget):
         view = Application.activeWindow().activeView()
         if not view.visible():
             return
-        
+
         notation = self.sender().toolTip()
         self.setNotation(notation)
         self.updateNotations()
@@ -1886,7 +1886,7 @@ class HCLSliders(DockWidget):
         if result is None:
             return
         rgb, notation = result
-        
+
         if notation != self.notation:
             self.setNotation(notation)
             self.updateNotations()
@@ -1896,8 +1896,8 @@ class HCLSliders(DockWidget):
         else:
             color = view.foregroundColor()
             trc = self.profileTRC(color.colorProfile())
-            self.updateSyntax(color.componentsOrdered()[:3], trc)    
-    
+            self.updateSyntax(color.componentsOrdered()[:3], trc)
+
     def showEvent(self, event):
         if TIME:
             self.timer.start(TIME)
@@ -1911,6 +1911,5 @@ class HCLSliders(DockWidget):
             self.syntax.setText("")
             self.document = Application.activeDocument()
             if self.document:
-                self.trc = self.profileTRC(self.document.colorProfile())    
+                self.trc = self.profileTRC(self.document.colorProfile())
                 self.getKritaColors()
-
