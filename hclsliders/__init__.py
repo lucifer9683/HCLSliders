@@ -23,7 +23,7 @@ DOCKER_ID = 'pykrita_hclsliders'
 
 instance = Krita.instance()
 dock_widget_factory = DockWidgetFactory(DOCKER_ID,
-                                        DockWidgetFactoryBase.DockRight,
+                                        DockWidgetFactoryBase.DockPosition.DockRight,
                                         HCLSliders)
 
 instance.addDockWidgetFactory(dock_widget_factory)
